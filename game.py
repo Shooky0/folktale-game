@@ -1,6 +1,5 @@
 import random # for computer's choice
 import time # to count how long you played
-import readchar #to immediately get value without player entering
 
 
 program_start_time = time.perf_counter()
@@ -10,6 +9,8 @@ print("---FOLKTALE GAME---")
 
 
 def game_start():
+    global program_start_time
+    program_start_time = time.perf_counter()
     print(
         "You are in a small, dark room filled with tools and laptops.\n"
         "After 4 years of continuous dedication, you have finally built a time machine.\n"
@@ -53,39 +54,29 @@ def destroy():
         "He says that you must not destroy it."
     )
     print("You continued to break it. but suddenly he starts fighting with you.")
-    print("You now have to fight with them. Are you ready?(type y to continue):")
-    while True:
-        choice = readchar.readkey().lower()
-        if choice == "y":
-            result = fight()
-            if result == "won":
-                print("You won!")
-                key_find()
-            else:
-                game_end()
-            break
-        else:
-            print("You didn't input a valid choice! Trying again...")
+    print("You now have to fight with them. Are you ready?")
+    result = fight()
+    if result == "won":
+        print("You won!")
+        key_find()
+    else:
+        print("You lost...")
+        game_end()
+    
 
 
 def future():
     print("YEAR 2112 CE")
     print("You see almost everyone is a robot, so you're the odd one out.")
     print("One robot sees you and immediately flags you as an intruder.")
-    print("You now have to fight with it. Are you ready?(type y to continue):")
-    while True:
-        choice = readchar.readkey().lower()
-        if choice == "y":
-            result = fight()
-
-            if result == "won":
-                print("You won!")
-                future_tt()
-            else:
-                game_end()
-            break
-        else:
-            print("You didn't input a valid choice! Trying again...")
+    print("You now have to fight with it. Are you ready?:")
+    result = fight()
+    if result == "won":
+        print("You won!")
+        future_tt()
+    else:
+        print("You lost...")
+        game_end()
 
 
 def future_tt():
@@ -123,19 +114,14 @@ def past():
         "you were wearing things that definitely made you the odd one out."
     )
     print("One person sees you and immediately wants to throw fists at you.")
-    print("You now have to fight with them. Are you ready?(type y to continue):")
-    while True:
-        choice = readchar.readkey().lower()
-        if choice == "y":
-            result = fight()
-            if result == "won":
-                print("You won!")
-                teach_past_tt()
-            else:
-                game_end()
-            break
-        else:
-            print("You didn't input a valid choice! Trying again...")
+    print("You now have to fight with them. Are you ready?")
+    result = fight()
+    if result == "won":
+        print("You won!")
+        teach_past_tt()
+    else:
+        print("You lost...")
+        game_end()
 
 
 def teach_past_tt():
@@ -217,15 +203,13 @@ def game_end():
 
 
 def fight():
-    print("You have to hit 'g' to a certain amount (between 5-10 times) to completely damage the opponent.")
+    print("The opponent has a weakness of characters of a specefic amount. You have to find the amount to win.")
     print("You have 3 tries to guess the amount")
+    print("Any alphabetical character can be used(space excluded).")
     target_count = random.randint(5, 10)
     tries = 0
     while tries<3:
-        dmg_value = str(input("Enter your-guess-amount of 'g's to damage: ")).strip().lower()
-        if set(dmg_value) != {"g"}:
-            print("Invalid attack! Only type the letter 'g'.")
-            continue
+        dmg_value = str(input("Enter your-guess-amount of characters to damage: ")).strip().lower()
         if len(dmg_value) == target_count:
             return "won"
         elif len(dmg_value) < target_count:
@@ -238,6 +222,18 @@ def fight():
         return "lost"
 
 
+def machine_destroyed():
+    print(
+        "The machine was destroyed. But dont think your years have been wasted. "
+        "You will be able to create a new one, faster, or can even apply it in other projects!"
+    )
+    print(
+        "Moral of this game: Even though something you built was destroyed, "
+        "your knowledge can never be."
+    )
+    game_end()
+
+
 def key_find():
     print("But the person was clever and quickly hid the key of lock into your keyboard.")
     print(
@@ -247,10 +243,15 @@ def key_find():
     key_place = random.choice(["k", "l", "m", "n", "o", "p", "q", "r", "s", "t"])
     tries = 0
     while tries < 5:
-        print("Type your guess: ")
-        choice = readchar.readkey().lower()
+        choice = input("Type your guess: ").strip().lower()
+        choilen = len(choice)
         if choice == key_place:
             print("You opened the lock!")
+            machine_destroyed()
+            return
+        elif len(choice) >1:
+            print("No more than one character is allowed")
+            print(f"Seems like you typed {len(choice)} characters!")
             while True:
                 sureity = (
                     input("Are you sure you want to destroy the time machine?(yes / no): ")
@@ -258,15 +259,7 @@ def key_find():
                     .lower()
                 )
                 if sureity == "yes":
-                    print(
-                        "The machine was destroyed. But dont think your years have been wasted. "
-                        "You will be able to create a new one, faster, or can even apply it in other projects!"
-                    )
-                    print(
-                        "Moral of this game: Even though something you built was destroyed, "
-                        "your knowledge can never be."
-                    )
-                    game_end()
+                    machine_destroyed()
                     return
                 elif sureity == "no":
                     print("Then that means you would like to time travel.")
