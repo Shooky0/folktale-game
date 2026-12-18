@@ -1,0 +1,60 @@
+name: Build and Release
+
+on:
+  push:
+    tags:
+      - "v*"
+
+jobs:
+  build:
+    strategy:
+      matrix:
+        os: [windows-latest, macos-latest, ubuntu-latest]
+    runs-on: ${{ matrix.os }}
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+
+      - name: Install PyInstaller
+        run: pip install pyinstaller
+
+      - name: Build executable
+        run: pyinstaller --onefile game.py
+
+      - name: Rename output (Windows)
+        if: matrix.os == 'windows-latest'
+        run: mv dist/game.exe dist/game-windows.exe
+        shell: bash
+
+      - name: Rename output (macOS)
+        if: matrix.os == 'macos-latest'
+        run: mv dist/game dist/game-mac
+        shell: bash
+
+      - name: Rename output (Linux)
+        if: matrix.os == 'ubuntu-latest'
+        run: mv dist/game dist/game-linux
+        shell: bash
+
+      - name: Upload build artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: build-${{ matrix.os }}
+          path: dist/*
+
+  release:
+    needs: build
+    runs-on: ubuntu-latest
+    steps:
+      - name: Download all artifacts
+        uses: actions/download-artifact@v4
+        with:
+          path: artifacts
+
+      - name: Publish Release
+        uses: softprops/action-gh-release@v2
+        with:
+          files: artifacts/**/*
